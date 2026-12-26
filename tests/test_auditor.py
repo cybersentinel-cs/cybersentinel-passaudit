@@ -1,0 +1,51 @@
+import pytest
+
+from cybersentinel_passaudit.auditor import PasswordAuditError, audit_passwords
+
+
+def test_common_and_short_passwords_are_weak():
+    report = audit_passwords(["password", "123456"], minimum_length=14)
+    assert report.summary["weak"] == 2
+    assert any(item.code == "common-password" for item in report.findings)
+    assert any(item.code == "very-short" for item in report.findings)
+
+
+def test_long_diverse_password_is_strong():
+    report = audit_passwords(["R4ndom!Phrase#2026"], minimum_length=14, minimum_classes=3)
+    assert report.records[0].strength == "strong"
+    assert report.records[0].character_classes == 4
+
+
+def test_detect_reused_passwords_without_exposing_values():
+    secret = "Unique!LongPhrase-2026"
+    report = audit_passwords([secret, secret])
+    payload = str(report.to_dict())
+    assert report.summary["reused_records"] == 2
+    assert "reused-password" in report.records[0].findings
+    assert secret not in payload
+
+
+def test_detect_sequential_pattern():
+    report = audit_passwords(["LongPassword123456!"])
+    assert "sequential-pattern" in report.records[0].findings
+
+
+def test_character_space_bits_are_an_upper_bound():
+    report = audit_passwords(["Abc123!LongPhrase"])
+    assert report.records[0].character_space_bits > 0
+
+
+@pytest.mark.parametrize(
+    ("minimum_length", "minimum_classes"),
+    [(7, 3), (129, 3), (14, 0), (14, 5), (True, 3), (14, True)],
+)
+def test_reject_invalid_policy(minimum_length, minimum_classes):
+    with pytest.raises(PasswordAuditError):
+        audit_passwords(["some-password"], minimum_length, minimum_classes)
+
+
+def test_reject_empty_or_oversized_record_list():
+    with pytest.raises(PasswordAuditError):
+        audit_passwords([])
+    with pytest.raises(PasswordAuditError):
+        audit_passwords(["x"] * 100_001)
