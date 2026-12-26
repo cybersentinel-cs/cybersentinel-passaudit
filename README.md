@@ -1,0 +1,58 @@
+# CyberSentinel PassAudit
+
+**CyberSentinel PassAudit** is an offline password policy and reuse auditing toolkit for authorized defensive assessments.
+
+## Features
+
+- Evaluate password length and character-class diversity.
+- Detect a small built-in set of widely used weak passwords and simple patterns.
+- Identify password reuse within the supplied audit set.
+- Produce per-record findings without including plaintext passwords or password hashes.
+- Apply configurable minimum length and character-class policy thresholds.
+- Export structured JSON reports.
+
+## Installation
+
+```bash
+python -m pip install .
+```
+
+For development:
+
+```bash
+python -m pip install -e ".[dev]"
+pytest
+ruff check .
+```
+
+## Usage
+
+Prepare a protected UTF-8 text file with one password per line:
+
+```bash
+cs-passaudit audit --input authorized-password-sample.txt
+cs-passaudit audit --input authorized-password-sample.txt --min-length 16 --min-classes 3
+cs-passaudit audit --input authorized-password-sample.txt --output password-audit.json
+```
+
+The output identifies records by line index only. It never includes the supplied password or a derived password hash.
+
+## Privacy and safety
+
+- PassAudit is offline and does not attempt logins.
+- It does not brute-force, crack password hashes, or contact authentication services.
+- Password values are processed in memory and are not written to reports.
+- Input files may contain highly sensitive credentials. Restrict access and securely handle or destroy them according to your organization's procedures.
+- Do not collect or audit passwords without explicit authorization.
+
+## Limitations
+
+The built-in weak-password list is intentionally small. Character-space estimates are theoretical upper bounds and do not model real-world guessing behavior, leaked-password corpora, or modern password crackers. A "strong" result is not a guarantee of safety.
+
+## Project status
+
+Version 0.1.0 — Alpha.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
