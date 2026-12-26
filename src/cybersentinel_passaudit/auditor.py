@@ -96,8 +96,13 @@ def audit_passwords(
         elif len(password) < minimum_length:
             findings.append("below-minimum-length")
             report.findings.append(
-                PasswordFinding(index, "medium", "below-minimum-length",
-                                f"Password is shorter than the configured {minimum_length}-character minimum.")
+                PasswordFinding(
+                    index,
+                    "medium",
+                    "below-minimum-length",
+                    f"Password is shorter than the configured "
+                    f"{minimum_length}-character minimum.",
+                )
             )
             if strength != "weak":
                 strength = "moderate"
@@ -113,16 +118,25 @@ def audit_passwords(
         if any(pattern in normalized for pattern in _SEQUENTIAL_PATTERNS):
             findings.append("sequential-pattern")
             report.findings.append(
-                PasswordFinding(index, "medium", "sequential-pattern",
-                                "Password contains a common sequential keyboard or character pattern.")
+                PasswordFinding(
+                    index,
+                    "medium",
+                    "sequential-pattern",
+                    "Password contains a common sequential keyboard "
+                    "or character pattern.",
+                )
             )
             if strength == "strong":
                 strength = "moderate"
         if counts[password] > 1:
             findings.append("reused-password")
             report.findings.append(
-                PasswordFinding(index, "high", "reused-password",
-                                "The same password appears more than once in the supplied audit set.")
+                PasswordFinding(
+                    index,
+                    "high",
+                    "reused-password",
+                    "The same password appears more than once in the supplied audit set.",
+                )
             )
             if strength == "strong":
                 strength = "moderate"
