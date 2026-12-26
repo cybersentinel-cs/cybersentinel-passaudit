@@ -7,7 +7,7 @@ from cybersentinel_passaudit.cli import main
 
 def test_cli_writes_report_without_plaintext(monkeypatch, tmp_path):
     source = tmp_path / "authorized.txt"
-    source.write_text("password\nR4ndom!Phrase#2026\n")
+    source.write_text("short\nR4ndom!Phrase#2026\n")
     output = tmp_path / "report.json"
     monkeypatch.setattr(
         "sys.argv",
@@ -17,7 +17,7 @@ def test_cli_writes_report_without_plaintext(monkeypatch, tmp_path):
     rendered = output.read_text()
     report = json.loads(rendered)
     assert report["records_checked"] == 2
-    assert "password" not in rendered
+    assert "short" not in rendered
 
 
 def test_cli_clean_policy_returns_zero(monkeypatch, tmp_path, capsys):
