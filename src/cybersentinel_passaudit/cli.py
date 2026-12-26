@@ -21,7 +21,9 @@ def build_parser() -> argparse.ArgumentParser:
     audit = commands.add_parser("audit", help="Audit a protected one-password-per-line file.")
     audit.add_argument("--input", type=Path, required=True, help="Protected UTF-8 input file.")
     audit.add_argument("--min-length", type=int, default=14, help="Minimum length (8-128).")
-    audit.add_argument("--min-classes", type=int, default=3, help="Required character classes (1-4).")
+    audit.add_argument(
+        "--min-classes", type=int, default=3, help="Required character classes (1-4)."
+    )
     audit.add_argument("--output", type=Path, help="Write JSON report to this path.")
     return parser
 
