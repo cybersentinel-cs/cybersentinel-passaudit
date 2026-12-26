@@ -15,7 +15,11 @@ def load_passwords(path_value: str | Path) -> list[str]:
     try:
         if path.stat().st_size > MAX_INPUT_BYTES:
             raise PasswordInputError("Password input exceeds the 10 MiB size limit.")
-        content = path.read_text(encoding="utf-8")
+        with path.open("rb") as handle:
+            raw = handle.read(MAX_INPUT_BYTES + 1)
+        if len(raw) > MAX_INPUT_BYTES:
+            raise PasswordInputError("Password input exceeds the 10 MiB size limit.")
+        content = raw.decode("utf-8")
     except PasswordInputError:
         raise
     except (OSError, UnicodeError) as exc:
