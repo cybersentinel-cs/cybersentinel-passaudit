@@ -1,0 +1,12 @@
+# Changelog
+
+All notable changes to CyberSentinel PassAudit are documented here.
+
+## [0.1.0] - 2026-12-26
+
+### Added
+- Offline password length and character-class policy checks.
+- Built-in common-password and sequential-pattern indicators.
+- Reuse detection within an authorized local audit set.
+- Metadata-only reports that never include plaintext passwords or password hashes.
+- Bounded input loading, CLI, safety documentation, tests, and CI.
