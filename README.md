@@ -8,7 +8,8 @@
 - Detect a small built-in set of widely used weak passwords and simple patterns.
 - Identify password reuse within the supplied audit set.
 - Produce per-record findings without including plaintext passwords or password hashes.
-- Apply configurable minimum length and character-class policy thresholds.
+- Apply built-in baseline, strict, and passphrase policy profiles with optional threshold overrides.
+- Load an additional protected local weak-password blocklist without disclosing its entries in reports.
 - Export structured JSON reports.
 
 ## Installation
@@ -31,11 +32,14 @@ Prepare a protected UTF-8 text file with one password per line:
 
 ```bash
 cs-passaudit audit --input authorized-password-sample.txt
+cs-passaudit audit --input authorized-password-sample.txt --profile strict
+cs-passaudit audit --input authorized-password-sample.txt --profile passphrase
 cs-passaudit audit --input authorized-password-sample.txt --min-length 16 --min-classes 3
+cs-passaudit audit --input authorized-password-sample.txt --blocklist protected-weak-passwords.txt
 cs-passaudit audit --input authorized-password-sample.txt --output password-audit.json
 ```
 
-The output identifies records by line index only. It never includes the supplied password or a derived password hash.
+The output identifies records by line index only. It never includes the supplied password, custom blocklist entries, or a derived password hash. The selected profile and effective thresholds are recorded in the report.
 
 ## Privacy and safety
 
