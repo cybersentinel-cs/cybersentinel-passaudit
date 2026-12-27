@@ -35,6 +35,8 @@ class PasswordAuditReport:
     records_checked: int
     minimum_length: int
     minimum_classes: int
+    policy_profile: str = "custom"
+    custom_blocklist_entries: int = 0
     records: list[PasswordRecord] = field(default_factory=list)
     findings: list[PasswordFinding] = field(default_factory=list)
     generated_at: str = field(
