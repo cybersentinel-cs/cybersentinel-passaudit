@@ -31,7 +31,9 @@ def build_parser() -> argparse.ArgumentParser:
         help="Built-in policy profile (default: baseline).",
     )
     audit.add_argument(
-        "--min-length", type=int, help="Override the profile minimum length (8-128)."
+        "--min-length",
+        type=int,
+        help="Override the profile minimum length (8-128).",
     )
     audit.add_argument(
         "--min-classes", type=int, help="Override required character classes (1-4)."
