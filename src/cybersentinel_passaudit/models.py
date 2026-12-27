@@ -57,5 +57,7 @@ class PasswordAuditReport:
 
     def to_dict(self) -> dict:
         payload = asdict(self)
+        payload["report_schema_version"] = "1.0"
+        payload["report_type"] = "password_audit"
         payload["summary"] = self.summary
         return payload
