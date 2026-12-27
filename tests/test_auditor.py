@@ -88,3 +88,16 @@ def test_unknown_policy_profile_is_rejected():
 
     with pytest.raises(PasswordAuditError, match="Unknown policy profile"):
         get_policy_profile("unknown")
+
+
+def test_detect_long_repeated_character_runs_without_exposing_password():
+    secret = "VeryStrongPhrase!!!!2026"
+    report = audit_passwords([secret], minimum_length=8, minimum_classes=1)
+    assert "repeated-character-run" in report.records[0].findings
+    assert any(item.code == "repeated-character-run" for item in report.findings)
+    assert secret not in str(report.to_dict())
+
+
+def test_short_repeated_runs_are_not_flagged():
+    report = audit_passwords(["Good!Phrase2026"], minimum_length=8, minimum_classes=1)
+    assert "repeated-character-run" not in report.records[0].findings
