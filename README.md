@@ -5,7 +5,7 @@
 ## Features
 
 - Evaluate password length and character-class diversity.
-- Detect a small built-in set of widely used weak passwords and simple patterns.
+- Detect a small built-in set of widely used weak passwords, sequential patterns, and runs of four or more identical characters.
 - Identify password reuse within the supplied audit set.
 - Produce per-record findings without including plaintext passwords or password hashes.
 - Apply built-in baseline, strict, and passphrase policy profiles with optional threshold overrides.
