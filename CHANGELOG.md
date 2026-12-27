@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+- Built-in baseline, strict, and passphrase policy profiles with optional threshold overrides.
+- Protected local custom weak-password blocklists, with entries excluded from reports.
+
 All notable changes to CyberSentinel PassAudit are documented here.
 
 ## [0.1.0] - 2026-12-26
