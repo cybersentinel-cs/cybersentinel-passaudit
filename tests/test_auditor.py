@@ -101,3 +101,16 @@ def test_detect_long_repeated_character_runs_without_exposing_password():
 def test_short_repeated_runs_are_not_flagged():
     report = audit_passwords(["Good!Phrase2026"], minimum_length=8, minimum_classes=1)
     assert "repeated-character-run" not in report.records[0].findings
+
+
+def test_password_report_uses_common_cybersentinel_envelope():
+    from cybersentinel_passaudit.models import PasswordAuditReport
+
+    payload = PasswordAuditReport(
+        input_file="authorized-sample.txt", records_checked=0,
+        minimum_length=14, minimum_classes=3,
+    ).to_dict()
+    assert payload["report_schema_version"] == "1.0"
+    assert payload["report_type"] == "password_audit"
+    assert payload["tool"] == "CyberSentinel PassAudit"
+    assert payload["generated_at"]
