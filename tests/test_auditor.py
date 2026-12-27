@@ -49,3 +49,42 @@ def test_reject_empty_or_oversized_record_list():
         audit_passwords([])
     with pytest.raises(PasswordAuditError):
         audit_passwords(["x"] * 100_001)
+
+
+
+def test_custom_blocklist_is_case_insensitive_and_never_disclosed():
+    from cybersentinel_passaudit.auditor import audit_passwords
+
+    secret = "InternalOnly!Password2026"
+    report = audit_passwords(
+        [secret],
+        custom_blocklist={secret.casefold()},
+        policy_profile="strict",
+        minimum_length=8,
+        minimum_classes=1,
+    )
+    assert "common-password" in report.records[0].findings
+    assert report.custom_blocklist_entries == 1
+    assert report.policy_profile == "strict"
+    assert secret not in str(report.to_dict())
+
+
+def test_policy_profiles_return_expected_thresholds():
+    from cybersentinel_passaudit.auditor import get_policy_profile
+
+    assert get_policy_profile("baseline") == {
+        "minimum_length": 14, "minimum_classes": 3
+    }
+    assert get_policy_profile("strict") == {
+        "minimum_length": 16, "minimum_classes": 4
+    }
+    assert get_policy_profile("passphrase") == {
+        "minimum_length": 20, "minimum_classes": 2
+    }
+
+
+def test_unknown_policy_profile_is_rejected():
+    from cybersentinel_passaudit.auditor import get_policy_profile
+
+    with pytest.raises(PasswordAuditError, match="Unknown policy profile"):
+        get_policy_profile("unknown")
