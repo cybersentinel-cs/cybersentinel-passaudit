@@ -18,6 +18,21 @@ _COMMON_PASSWORDS = {
 _SEQUENTIAL_PATTERNS = (
     "123456", "654321", "abcdef", "qwerty", "asdfgh",
 )
+_POLICY_PROFILES = {
+    "baseline": {"minimum_length": 14, "minimum_classes": 3},
+    "strict": {"minimum_length": 16, "minimum_classes": 4},
+    "passphrase": {"minimum_length": 20, "minimum_classes": 2},
+}
+
+
+def get_policy_profile(name: str) -> dict[str, int]:
+    """Return a copy of a built-in policy profile."""
+    try:
+        return dict(_POLICY_PROFILES[name])
+    except KeyError as exc:
+        raise PasswordAuditError(
+            f"Unknown policy profile: {name}. Choose baseline, strict, or passphrase."
+        ) from exc
 
 
 class PasswordAuditError(ValueError):
@@ -47,6 +62,8 @@ def audit_passwords(
     input_file: str = "<memory>",
     minimum_length: int = 14,
     minimum_classes: int = 3,
+    custom_blocklist: set[str] | None = None,
+    policy_profile: str = "custom",
 ) -> PasswordAuditReport:
     """Evaluate password records and return metadata only."""
     if not isinstance(minimum_length, int) or isinstance(minimum_length, bool):
@@ -64,12 +81,21 @@ def audit_passwords(
     if any(not isinstance(item, str) for item in passwords):
         raise PasswordAuditError("Every password record must be a string.")
 
+    if custom_blocklist is not None and any(
+        not isinstance(item, str) or not item for item in custom_blocklist
+    ):
+        raise PasswordAuditError("Custom blocklist entries must be non-empty strings.")
+    blocked_passwords = _COMMON_PASSWORDS | {
+        item.casefold() for item in (custom_blocklist or set())
+    }
     counts = Counter(passwords)
     report = PasswordAuditReport(
         input_file=input_file,
         records_checked=len(passwords),
         minimum_length=minimum_length,
         minimum_classes=minimum_classes,
+        policy_profile=policy_profile,
+        custom_blocklist_entries=len(custom_blocklist or set()),
     )
 
     for index, password in enumerate(passwords, start=1):
@@ -79,7 +105,7 @@ def audit_passwords(
         findings: list[str] = []
         strength = "strong"
 
-        if normalized in _COMMON_PASSWORDS:
+        if normalized in blocked_passwords:
             findings.append("common-password")
             report.findings.append(
                 PasswordFinding(index, "high", "common-password",
