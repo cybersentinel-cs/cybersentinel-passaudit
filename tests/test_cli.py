@@ -48,3 +48,26 @@ def test_cli_module_entrypoint(monkeypatch):
     with pytest.raises(SystemExit) as exc_info:
         runpy.run_module("cybersentinel_passaudit.__main__", run_name="__main__")
     assert exc_info.value.code == 6
+
+
+
+def test_cli_applies_profile_and_custom_blocklist(monkeypatch, tmp_path, capsys):
+    source = tmp_path / "authorized.txt"
+    source.write_text("InternalOnly!Password2026\n")
+    blocklist = tmp_path / "private-blocklist.txt"
+    blocklist.write_text("internalonly!password2026\n")
+    monkeypatch.setattr(
+        "sys.argv",
+        [
+            "cs-passaudit", "audit", "--input", str(source),
+            "--profile", "strict", "--blocklist", str(blocklist),
+        ],
+    )
+    assert main() == 1
+    rendered = capsys.readouterr().out
+    report = json.loads(rendered)
+    assert report["policy_profile"] == "strict"
+    assert report["minimum_length"] == 16
+    assert report["minimum_classes"] == 4
+    assert report["custom_blocklist_entries"] == 1
+    assert "InternalOnly!Password2026" not in rendered
