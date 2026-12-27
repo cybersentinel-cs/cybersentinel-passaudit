@@ -1,6 +1,7 @@
 """Offline password policy evaluation without credential attacks."""
 
 import math
+import re
 from collections import Counter
 
 from cybersentinel_passaudit.models import (
@@ -18,6 +19,7 @@ _COMMON_PASSWORDS = {
 _SEQUENTIAL_PATTERNS = (
     "123456", "654321", "abcdef", "qwerty", "asdfgh",
 )
+_REPEATED_CHARACTER_PATTERN = re.compile(r"(.)\\1{3,}")
 _POLICY_PROFILES = {
     "baseline": {"minimum_length": 14, "minimum_classes": 3},
     "strict": {"minimum_length": 16, "minimum_classes": 4},
@@ -138,6 +140,18 @@ def audit_passwords(
                 PasswordFinding(index, "medium", "low-character-diversity",
                                 f"Password uses {classes} character classes; "
                                 f"policy requires {minimum_classes}.")
+            )
+            if strength == "strong":
+                strength = "moderate"
+        if _REPEATED_CHARACTER_PATTERN.search(password):
+            findings.append("repeated-character-run")
+            report.findings.append(
+                PasswordFinding(
+                    index,
+                    "medium",
+                    "repeated-character-run",
+                    "Password contains a run of at least four identical characters.",
+                )
             )
             if strength == "strong":
                 strength = "moderate"
