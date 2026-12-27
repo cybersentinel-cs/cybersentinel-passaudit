@@ -7,7 +7,9 @@ PassAudit is an offline policy evaluator, not a password attack tool.
 - Password values are read from a local UTF-8 file.
 - Values are processed in memory only.
 - Reports contain record indexes, lengths, character-class counts, heuristic labels, and findings.
-- Reports never contain plaintext passwords or password hashes.
+- Reports never contain plaintext passwords, custom blocklist entries, or password hashes.
+- Custom weak-password blocklists are read from protected local files and processed in memory.
+- Reports record only the selected policy profile, thresholds, and number of custom blocklist entries.
 - No network requests, login attempts, brute-force operations, or hash cracking are performed.
 
 ## Heuristic limitations
