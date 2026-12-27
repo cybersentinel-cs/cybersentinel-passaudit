@@ -19,7 +19,7 @@ _COMMON_PASSWORDS = {
 _SEQUENTIAL_PATTERNS = (
     "123456", "654321", "abcdef", "qwerty", "asdfgh",
 )
-_REPEATED_CHARACTER_PATTERN = re.compile(r"(.)\\1{3,}")
+_REPEATED_CHARACTER_PATTERN = re.compile(r"(.)\1{3,}")
 _POLICY_PROFILES = {
     "baseline": {"minimum_length": 14, "minimum_classes": 3},
     "strict": {"minimum_length": 16, "minimum_classes": 4},
