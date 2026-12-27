@@ -8,6 +8,11 @@
 
 All notable changes to CyberSentinel PassAudit are documented here.
 
+## [Unreleased]
+
+### Added
+- Detection of predictable runs of four or more identical characters, without exposing password values in findings.
+
 ## [0.1.0] - 2026-12-26
 
 ### Added
