@@ -91,7 +91,8 @@ def main() -> int:
         print(f"Error: {exc}", file=sys.stderr)
         return 2
 
-    rendered = json.dumps(report.to_dict(), indent=2, ensure_ascii=False) + "\n"
+    native_payload = report.to_dict()
+    rendered = json.dumps(native_payload, indent=2, ensure_ascii=False) + "\n"
     if args.output:
         try:
             args.output.write_text(rendered, encoding="utf-8")
@@ -105,7 +106,7 @@ def main() -> int:
         integration_payload = to_integration_report(native_payload, case_id=args.case_id)
         try:
             args.integration_output.write_text(
-                json.dumps(integration_payload, indent=2, ensure_ascii=False) + "\\n",
+                json.dumps(integration_payload, indent=2, ensure_ascii=False) + "\n",
                 encoding="utf-8",
             )
         except OSError as exc:
