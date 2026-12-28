@@ -37,9 +37,10 @@ cs-passaudit audit --input authorized-password-sample.txt --profile passphrase
 cs-passaudit audit --input authorized-password-sample.txt --min-length 16 --min-classes 3
 cs-passaudit audit --input authorized-password-sample.txt --blocklist protected-weak-passwords.txt
 cs-passaudit audit --input authorized-password-sample.txt --output password-audit.json
+cs-passaudit audit --input authorized-password-sample.txt --output native-audit.json --integration-output case-audit.json --case-id CASE-2026-001
 ```
 
-The output identifies records by line index only. It never includes the supplied password, custom blocklist entries, or a derived password hash. The selected profile and effective thresholds are recorded in the report.
+The output identifies records by line index only. It never includes the supplied password, custom blocklist entries, or a derived password hash. The selected profile and effective thresholds are recorded in the report. Add `--integration-output` to export a second JSON report using CyberSentinel Integration Report v1.0; `--case-id` associates it with an analyst-assigned case. The native report remains unchanged. The normalized export contains only record indices, policy findings, thresholds, and non-secret source references—never credential values or password hashes.
 
 ## Privacy and safety
 
