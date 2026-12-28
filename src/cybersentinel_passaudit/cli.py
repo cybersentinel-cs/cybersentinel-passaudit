@@ -11,6 +11,7 @@ from cybersentinel_passaudit.auditor import (
     audit_passwords,
     get_policy_profile,
 )
+from cybersentinel_passaudit.integration import to_integration_report
 from cybersentinel_passaudit.input import PasswordInputError, load_passwords
 
 
@@ -44,12 +45,30 @@ def build_parser() -> argparse.ArgumentParser:
         help="Optional protected local file containing one additional weak password per line.",
     )
     audit.add_argument("--output", type=Path, help="Write JSON report to this path.")
+    audit.add_argument(
+        "--integration-output", type=Path,
+        help="Write an additional normalized CyberSentinel integration JSON report.",
+    )
+    audit.add_argument(
+        "--case-id", help="Optional analyst-assigned case identifier for integration export."
+    )
     return parser
 
 
 def main() -> int:
     parser = build_parser()
     args = parser.parse_args()
+    if args.case_id and not args.integration_output:
+        parser.error("--case-id requires --integration-output.")
+    protected_paths = {args.input.resolve()}
+    if args.blocklist:
+        protected_paths.add(args.blocklist.resolve())
+    if args.output:
+        protected_paths.add(args.output.resolve())
+    if args.integration_output and args.integration_output.resolve() in protected_paths:
+        parser.error(
+            "--integration-output must differ from the input, blocklist, and native report."
+        )
     try:
         passwords = load_passwords(args.input)
         profile = get_policy_profile(args.profile)
@@ -81,6 +100,17 @@ def main() -> int:
             return 2
     else:
         sys.stdout.write(rendered)
+
+    if args.integration_output:
+        integration_payload = to_integration_report(native_payload, case_id=args.case_id)
+        try:
+            args.integration_output.write_text(
+                json.dumps(integration_payload, indent=2, ensure_ascii=False) + "\\n",
+                encoding="utf-8",
+            )
+        except OSError as exc:
+            print(f"Error writing integration report: {exc}", file=sys.stderr)
+            return 2
     return 1 if report.summary["weak"] or report.summary["moderate"] else 0
 
 
