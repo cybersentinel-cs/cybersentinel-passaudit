@@ -11,8 +11,8 @@ from cybersentinel_passaudit.auditor import (
     audit_passwords,
     get_policy_profile,
 )
-from cybersentinel_passaudit.integration import to_integration_report
 from cybersentinel_passaudit.input import PasswordInputError, load_passwords
+from cybersentinel_passaudit.integration import to_integration_report
 
 
 def build_parser() -> argparse.ArgumentParser:
